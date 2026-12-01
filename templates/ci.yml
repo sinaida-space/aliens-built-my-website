@@ -1,0 +1,124 @@
+# CI for a static site built with aliens-built-my-website.
+# Copy to .github/workflows/ci.yml, htmlvalidate.json to .htmlvalidate.json and
+# lighthouserc.json to the repo root, set SITE_DIR and SITE_URL,
+# then pin every third-party action to a commit SHA before the first release.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  deployment_status:                   # emitted by GitHub Pages, Netlify, Vercel, Cloudflare Pages
+  schedule:
+    - cron: "0 6 * * 1" # weekly live check
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_DIR: "."                        # folder with the built HTML (dist/, out/ for frameworks)
+  SITE_URL: "https://example.com"      # live site, used by the post-deploy job
+  PORT: "8080"                         # keep in sync with the URLs in lighthouserc.json
+
+jobs:
+  checks:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for the secret scan
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Framework sites: add the build step here (npm ci && npm run build).
+
+      - name: Required pages exist
+        run: |
+          test -f "$SITE_DIR/404.html" || { echo "404.html missing"; exit 1; }
+          find "$SITE_DIR" -maxdepth 2 -iname '*privacy*' | grep -q . || { echo "privacy policy page missing"; exit 1; }
+
+      - name: No trackers or font CDNs loaded straight from HTML
+        run: |
+          # Consent-gated loaders live in a file named *consent*.js and are skipped here.
+          if grep -rIlE 'fonts\.googleapis\.com|fonts\.gstatic\.com|googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|static\.hotjar\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|youtube\.com/embed|player\.vimeo\.com' \
+               --include='*.html' --include='*.css' --include='*.js' --exclude='*consent*' "$SITE_DIR"; then
+            echo "Self-host fonts; load analytics only after consent."; exit 1
+          fi
+
+      - name: HTML validity
+        run: npx --yes html-validate "$SITE_DIR/**/*.html"
+
+      - name: Links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --include-fragments --fallback-extensions html --root-dir "${{ github.workspace }}/${{ env.SITE_DIR }}" "${{ env.SITE_DIR }}/**/*.html"
+          fail: true
+
+      - name: Serve the site
+        run: |
+          npx --yes http-server "$SITE_DIR" -p "$PORT" &
+          npx --yes wait-on --timeout 30000 "http://localhost:$PORT"
+
+      - name: Accessibility (axe)
+        run: |
+          echo '{"defaults":{"runners":["axe"],"standard":"WCAG2AA","chromeLaunchConfig":{"args":["--no-sandbox"]}}}' > "$RUNNER_TEMP/pa11y.json"
+          (cd "$SITE_DIR" && find . -name '*.html' -not -path './node_modules/*') \
+            | sed "s#^\./#http://localhost:$PORT/#" \
+            | xargs npx --yes pa11y-ci --config "$RUNNER_TEMP/pa11y.json"
+
+      - name: Lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: false # true publishes the reports; public on public repos
+
+      - name: Secrets
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --redact --no-banner
+
+  live:
+    if: github.event_name == 'schedule' || (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Live site checks
+        run: |
+          set -u
+          fail=0
+          case "$SITE_URL" in *example.com*) echo "Set SITE_URL in ci.yml"; exit 1;; esac
+          host=${SITE_URL#https://}
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://$host")
+          [[ "$code" =~ ^30[178]$ ]] || { echo "HTTP does not redirect to HTTPS ($code)"; fail=1; }
+          headers=$(curl -sD - -o /dev/null "$SITE_URL")
+          body=$(curl -s "$SITE_URL")
+          for h in strict-transport-security x-content-type-options referrer-policy; do
+            echo "$headers" | grep -qi "^$h:" || echo "warning: header $h missing (host may not allow headers)"
+          done
+          echo "$headers" | grep -qi '^content-security-policy:' || echo "$body" | grep -qi 'http-equiv="content-security-policy"' \
+            || { echo "No CSP header or meta tag"; fail=1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/this-page-does-not-exist-ci")" = "404" ] \
+            || { echo "Missing page does not answer 404"; fail=1; }
+          exit $fail
+
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Live site check failed in:title" --json number -q '.[0].number' | grep -q . && exit 0
+          gh issue create -R "$GITHUB_REPOSITORY" \
+            --title "Live site check failed" \
+            --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+# Je suis le spectre d'une rose que tu portais hier au bal.

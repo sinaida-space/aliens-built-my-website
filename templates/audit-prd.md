@@ -3,7 +3,7 @@
   summary — write the finished report to
   `docs/audits/<site-slug>-audit-<YYYY-MM-DD>.md` in the site's own repo/project
   if one exists, or the current working directory if it doesn't, and tell
-  the user the file path when done. The document exists regardless of what she
+  the user the file path when done. The document exists regardless of what the user
   decides to do about the findings — diagnosis and action are separate steps.
 -->
 
@@ -49,7 +49,7 @@ nothing else.)_
   description, a quote from the page]
 - **Why it matters:** [plain-language consequence, no jargon]
 - **Recommended remediation:** [what fixing it actually involves — described
-  at solution level, not a full implementation spec unless she asks for one]
+  at solution level, not a full implementation spec unless the user asks for one]
 
 _(Repeat per finding, numbered sequentially F-001, F-002, ... regardless of
 category — one continuous numbering scheme makes the findings referenceable
@@ -63,8 +63,8 @@ problems; name the things that would be a mistake to change.]
 [1-3 sentences framing options at the level a strategy consultant would: e.g.
 "the Critical and High items are the ones I'd address before this site
 represents you publicly; the Medium/Low items are worth a batched pass when
-you have a slower week." Do not decide the sequencing for her — present the
-picture, let her choose what happens next, and say so explicitly:]
+you have a slower week." Do not decide the sequencing for the user — present the
+picture, let them choose what happens next, and say so explicitly:]
 
 **This is a diagnosis, not a work order — tell me which findings (by number)
 you want turned into fixes, and in what order.**

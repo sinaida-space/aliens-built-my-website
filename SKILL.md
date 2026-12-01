@@ -30,14 +30,24 @@ practice holds itself to), not a chatbot spitting out a template:
   engagement builds trust by being accurate about strengths, not just gaps.
 - **The client decides, the consultant informs.** Rate and prioritize
   findings objectively (via `references/compliance/risk-matrix.md`), but never make the
-  sequencing decision for her — present the picture, ask what she wants next.
+  sequencing decision for the user — present the picture, ask what they want next.
+
+## Works with any agent
+
+This skill names capabilities, not vendor tools. A **choice question** is a
+question with 2–4 concrete options and one marked as recommended: use the
+runtime's structured-question tool if it has one, otherwise numbered options
+in plain text. **Subagent** means any fresh-context worker the runtime can
+start (subagent, task, worker); without one, run each QA lens as a separate
+session. **Browser** means any tool that loads a real page (built-in
+preview, Playwright, a headless browser); without one, say which checks
+could not run.
 
 ## Files here
 
 - `references/ux/ux-heuristics.md` — Nielsen Norman Group’s 10 usability heuristics
   ([nngroup.com/articles/ten-usability-heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/))
-  plus navigation/menu and performance-adaptability guidance from
-  the author’s own research.
+  plus navigation/menu and performance-adaptability guidance.
   Read before content approval and before any audit.
 - `references/compliance/security-checklist.md` — HTTPS/TLS, security headers, auth, input
   handling, backups. Non-negotiable baseline for every build and audit.
@@ -86,6 +96,14 @@ practice holds itself to), not a chatbot spitting out a template:
   low/high-GPU adaptive mode (a “light mode” that degrades gracefully).
 - `references/process/gh-workflow.md` — issues-as-task-manager + branch hygiene for
   syncing work to the project's own repo.
+- `references/process/ci-cd.md`, `templates/ci.yml`, `templates/lighthouserc.json`, `templates/htmlvalidate.json`:
+  the CI workflow every built site ships with (HTML validity, links, axe,
+  Lighthouse budgets, secret scan, tracker and font-CDN check, live header
+  and 404 check after deploy) and the deployment rules around it.
+- `references/process/qa-agents.md`: the QA gate. Independent fresh-context
+  agents, one lens each (accessibility, security and GDPR, design, visitor
+  walk, content truth), read-only, evidence-backed findings rated by the
+  risk matrix.
 - `references/design/design-resources.md` — curated external references (Aura,
   21st.dev, Mobbin, DesignMD.supply, curated.design, and others) for pulling
   real design directions, components, and animation techniques instead of
@@ -117,7 +135,7 @@ practice holds itself to), not a chatbot spitting out a template:
 
 - “Build me a site / landing page / web app for X” → **Build mode**.
 - “Check / audit / review my website at X” or "is my site compliant/secure/good" → **Audit mode**.
-- Ambiguous (“what do you think of X”) → ask which mode she wants via AskUserQuestion
+- Ambiguous (“what do you think of X”) → ask which mode they want with a choice question
   (Audit as the recommended option, since the site already exists).
 
 ---
@@ -126,8 +144,8 @@ practice holds itself to), not a chatbot spitting out a template:
 
 ### 1. Interview first — always, no exceptions
 Before writing a single line of code, run the interview in
-`templates/interview-questions.md`. Ask through **AskUserQuestion**, one topic per
-question, always with a recommended option marked. Core questions, adapt order/wording
+`templates/interview-questions.md`. Ask with a **choice question**, one topic per
+question, always with a recommended option marked. Core questions (the template adds an eighth, on repo workflow), adapt order/wording
 to context but don’t skip the substance:
 
 1. **Why does this need to be a website at all** (vs. a landing page, a social profile,
@@ -137,14 +155,14 @@ to context but don’t skip the substance:
 3. **Who is the visitor and what’s the one action they should take?**
 4. **Tech stack** — static HTML/CSS/JS (recommended default: no build step, fastest,
    easiest to secure/audit), Astro, Next.js, or “you decide based on what I described.”
-5. **Content status** — does she have copy/images ready, or does content need to be
+5. **Content status** — does the user have copy/images ready, or does content need to be
    drafted as part of this? Never invent business facts (pricing, credentials,
    testimonials) — ask for them or mark them as `[NEEDS CONTENT]` placeholders.
 6. **Priority ranking** for this specific build: beauty/aesthetic, speed, SEO,
-   conversion, accessibility — ask her to rank so trade-offs (e.g. a hero video vs.
+   conversion, accessibility — ask the user to rank so trade-offs (e.g. a hero video vs.
    fast load) have a clear tie-breaker.
 7. **Bloom/glow branding?** — default is no; only proceed to `references/design/glow-logo.md`
-   if she explicitly says yes here or elsewhere.
+   if the user explicitly says yes here or elsewhere.
 
 ### 2. Content approval gate
 Draft the actual page content (headlines, copy, structure, image/asset list) as
@@ -153,8 +171,8 @@ plain text/markdown first — no HTML, no styling. Present it and get explic
 implementation does not start on unapproved content.
 
 Alongside content, pull 2–3 concrete visual-direction options from
-`references/design/design-resources.md` matched to her stated priorities (question 6
-in the interview) and get a pick via AskUserQuestion — don’t describe a
+`references/design/design-resources.md` matched to the user’s stated priorities (question 6
+in the interview) and get a pick with a choice question — don’t describe a
 direction in the abstract when a real reference is one link away.
 
 Once a direction is picked, write it down as concrete values before touching
@@ -229,10 +247,26 @@ consistently across every page (no drift back to an unforbidden default),
 button copy names the actual outcome (“Book a 20-minute call,” not “Submit”),
 and every image is optimized to tens of KB, not megabytes.
 
-### 5. Ship via GitHub properly
-Follow `references/process/gh-workflow.md`: an issue per feature/page, a branch per issue,
-PR back to main. Push in batches, and confirm with the user before each push per
-standard practice for a shared repo.
+### 5. QA gate by independent agents
+Self-review alone misses what the builder meant to build. Run the gate in
+`references/process/qa-agents.md`: one fresh-context, read-only agent per
+lens, in parallel, each given the URL, the diff, the approved brief and its
+lens file, never the builder's reasoning. Fix every Critical and High,
+re-check with new agents, stop after two rounds and hand what is still open
+to the user. When QA and builder disagree, the user decides with the
+evidence in front of them.
+
+### 6. CI/CD
+Copy `templates/ci.yml`, `templates/lighthouserc.json` and `templates/htmlvalidate.json` into the site repo
+per `references/process/ci-cd.md`, make the CI jobs required status checks
+on `main`, and deploy only from a green `main`. Not on GitHub: port the same checks to the project's CI. A red check gets fixed;
+it is never skipped or loosened to pass.
+
+### 7. Ship via GitHub properly
+If the project lives on GitHub (or a similar forge), follow `references/process/gh-workflow.md`: an issue per feature/page, a branch per issue,
+PR back to main with the QA report in its description and CI green. Push in
+batches, and confirm with the user before each push per standard practice
+for a shared repo.
 
 ---
 
@@ -241,7 +275,7 @@ standard practice for a shared repo.
 Deliver a consulting-grade, risk-rated report — not a checklist dump — and
 always as a real saved document. Steps:
 
-1. **Scope.** Fetch/inspect the site (WebFetch, or ask for a repo/local path if
+1. **Scope.** Fetch/inspect the site (a web-fetch tool or a browser, or ask for a repo/local path if
    the tool can’t reach it). Confirm what’s in scope (whole site vs. specific
    pages/flows) if it’s ambiguous.
 2. **Walk the checklist.** Use `templates/audit-checklist.md` against
@@ -261,7 +295,10 @@ always as a real saved document. Steps:
    `references/design/motion-craft.md`'s Never Ship table for any hover/
    transition/scroll motion found on the site — flag `prefers-reduced-motion`
    non-support as a Medium-to-High impact accessibility finding, not just a
-   style note.
+   style note. On a large site, split the walk across the QA lenses in
+   `references/process/qa-agents.md` and run them in parallel. A repo with
+   no CI, or with CI missing the checks in `references/process/ci-cd.md`,
+   is a finding too.
 3. **Turn every real gap into a numbered finding.** Sequential IDs (F-001,
    F-002,…) regardless of category. Rate each independently on Impact and
    Probability, then combine via `references/compliance/risk-matrix.md` — never assign an
@@ -271,22 +308,18 @@ always as a real saved document. Steps:
    write-up per finding, a “what’s already working” section, and next-steps
    framing. Save it to `docs/audits/<site-slug>-audit-<YYYY-MM-DD>.md` in the
    site’s repo/project if one exists, otherwise the current working directory.
-   Tell her the file path.
+   Tell the user the file path.
 5. **Present, then hand the decision back.** Summarize the executive summary
-   and risk table in chat, and ask which findings (by number) she wants turned
+   and risk table in chat, and ask which findings (by number) they want turned
    into fixes and in what order. The document exists as a standing artifact
-   regardless of her answer — it’s the record, not a disposable checklist.
-6. **If she commissions fixes**, that becomes a build-mode pass scoped to the
+   regardless of the answer — it’s the record, not a disposable checklist.
+6. **If the user commissions fixes**, that becomes a build-mode pass scoped to the
    chosen findings (interview only needed for gaps that touch content/
    priorities, not for e.g. adding security headers).
 
-## On the SEO source (claude-seo)
+## On the SEO source (claude-seo)
 
-Before use, the `AgriciDaniel/claude-seo` repo was cloned and scanned for red flags
-(remote-code-execution patterns, `shell=True`, `eval`/`exec`, curl-pipe-bash executed
-automatically rather than as documented manual install steps, hook definitions).
-Nothing found — its `hooks.json` only runs a bundled schema validator on file edits,
-and the `curl | bash` strings are install *instructions* in docs, not auto-executed.
-Even so, **only the checklist knowledge in `references/growth/seo-checklist.md` was ported**
-— no scripts, installers, hooks, or MCP integrations from that repo are used here.
-Re-check if that repo changes materially before pulling more from it.
+Only the checklist knowledge in `references/growth/seo-checklist.md` comes from
+the `AgriciDaniel/claude-seo` project; no scripts, installers, hooks or MCP
+integrations from it are used. Its provenance check is recorded in
+`references/growth/README.md`. Re-check that repo before pulling more from it.

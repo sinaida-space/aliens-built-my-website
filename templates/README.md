@@ -6,7 +6,7 @@ or, for the two audit files, the actual format of the audit deliverable.
 
 - **`interview-questions.md`** — the build-mode interview script (why does
   this need to be a site, what outcome, who’s visiting, tech stack, content
-  status, priority ranking, glow/bloom opt-in).
+  status, priority ranking, glow/bloom opt-in, repo workflow).
 - **`audit-checklist.md`** — the raw checklist walked during an audit,
   organized by severity tier.
 - **`audit-prd.md`** — the audit **deliverable** format itself: executive
@@ -22,6 +22,9 @@ or, for the two audit files, the actual format of the audit deliverable.
   (vanilla HTML/CSS/JS, no dependencies, no tracking loaded before consent).
 - **`404.md`** — how to design a site-styled 404 page — inherits the actual
   site’s visual language, not a generic error template.
+- **`ci.yml`**, **`lighthouserc.json`**, **`htmlvalidate.json`** — GitHub Actions workflow,
+  Lighthouse budgets and HTML validator config copied into every built site (see
+  `references/process/ci-cd.md`).
 
 ## Why these are separate from `references/`
 

@@ -6,7 +6,12 @@ page: search engines and AI agents/crawlers.
 - **`seo-checklist.md`** — technical SEO checklist (semantic structure, meta
   tags, sitemap, robots.txt), curated from the
   [claude-seo](https://github.com/AgriciDaniel/claude-seo) project’s
-  checklist knowledge only (see the note at the bottom of `SKILL.md`).
+  checklist knowledge only. Provenance check: the repo was cloned and scanned
+  for remote-code-execution patterns, `shell=True`, `eval`/`exec`, auto-run
+  curl-pipe-bash and hook definitions; nothing was found (its `hooks.json`
+  only runs a bundled schema validator, and the `curl | bash` strings are
+  manual install instructions). No scripts, hooks or MCP integrations were
+  ported.
 - **`agentic-readiness.md`** — checklist distilled from
   [isitagentready.com](https://isitagentready.com): `robots.txt` AI-bot
   rules, sitemap, `llms.txt`, MCP Server Card, and (commerce sites only)

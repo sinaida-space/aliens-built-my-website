@@ -22,10 +22,11 @@ practice, not specific distrust of this workflow.
   stale, rather than letting conflicts pile up.
 
 ## PRs
-- PR description: what changed, why, and a test-plan checklist (does it load, does
-  the cookie banner block trackers pre-consent, does Lighthouse/axe pass).
+- PR description: what changed, why, and the QA report from
+  `qa-agents.md` (lenses run, findings, what is fixed, what is open). CI from
+  `ci-cd.md` must be green before merge.
 - Reference the issue it closes.
-- Squash-merge by default to keep `main` history readable, unless she wants full
+- Squash-merge by default to keep `main` history readable, unless the user wants full
   history preserved for a specific PR.
 
 ## Large refactors: one block at a time
@@ -40,4 +41,4 @@ one — catching a bad block early is cheap; unwinding a full-site rewrite isn't
 - Before any push: `git status`, review the diff, confirm nothing sensitive
   (API keys, `.env`, credentials) is staged, then ask the user to confirm the push.
 - Never force-push to `main`; only force-push a feature branch, and only after
-  confirming she's not mid-review on it.
+  confirming the user is not mid-review on it.

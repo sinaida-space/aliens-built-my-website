@@ -101,7 +101,7 @@ auto-scrolling marquees — here it's also a hard accessibility requirement, not
 just a style preference.
 
 **2.3.1 Three flashes (A)** — nothing flashes more than 3×/second — relevant
-to any generative/shader-driven visual content on the author's own sites; check
+to any generative, shader-driven or video background; check
 any animated background against this explicitly, don't assume it's fine.
 
 **2.4.1 Bypass blocks (A)** — a "skip to main content" link (visually hidden

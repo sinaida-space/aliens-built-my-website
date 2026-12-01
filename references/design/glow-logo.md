@@ -2,7 +2,7 @@
 
 **Never apply this by default.** Only use it when the user explicitly asks for a
 bloom/glow/HDR logo effect. A "make it beautiful" or "make it pop" request is not
-sufficient — ask her to confirm she means this specific effect first, since it has
+sufficient — ask the user to confirm they mean this specific effect first, since it has
 real trade-offs (below).
 
 Source: gal.tidhar.org.il/blog/hdr-glow-logo — the effect is not a CSS/SVG/canvas
@@ -41,7 +41,7 @@ Expect `color_transfer=smpte2084` and `color_primaries=bt2020`.
   plainly rather than oversell it.
 
 ## When to reach for it
-Good fit: a one-off brand-page logo upload, an experimental post, a piece she
+Good fit: a one-off brand-page logo upload, an experimental post, a piece the user
 explicitly wants to feel technically show-offy. Bad fit: the main site logo/favicon
 that most visitors need to see correctly on ordinary hardware — use a normal
 high-contrast logo there and reserve HDR glow for the specific upload it's proven

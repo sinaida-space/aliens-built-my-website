@@ -2,7 +2,7 @@
 
 Curated from the `AgriciDaniel/claude-seo` project's `seo-technical` and `seo`
 skills — checklist knowledge only, no scripts/code/MCP integrations imported
-(see the security note in `SKILL.md`).
+(provenance check in `README.md` in this folder).
 
 ## Crawlability
 - Valid `robots.txt` that doesn't accidentally block important paths.
@@ -51,7 +51,7 @@ skills — checklist knowledge only, no scripts/code/MCP integrations imported
   `robots.txt` — blocking training crawlers doesn't block citation/browsing
   crawlers (e.g. blocking `GPTBot` doesn't block `ChatGPT-User`). For an artist's
   portfolio/personal-brand site, being cited by AI answers is usually a net
-  positive for discovery — default to allowing unless she says otherwise.
+  positive for discovery — default to allowing unless the user says otherwise.
 
 ## Security-adjacent SEO signals
 - HTTPS is a confirmed (if lightweight) ranking signal — already required by

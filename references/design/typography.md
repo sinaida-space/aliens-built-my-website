@@ -95,7 +95,7 @@ machine-generated rather than composed.
   that must never wrap onto separate lines:
   - Between a number and its unit: `100&nbsp;%`, `24&nbsp;px`, `10&nbsp;GB`.
   - Between a numeral and a following short word: `1&nbsp;day`, `Step&nbsp;3`.
-  - Inside names/titles that read badly split: `Sinaida&nbsp;K.`, `Fig.&nbsp;3`.
+  - Inside names/titles that read badly split: `Ada&nbsp;L.`, `Fig.&nbsp;3`.
   - Before a dash that introduces a clause, so the dash doesn't start a line:
     `the result&nbsp;— not the intention`.
   - Between the last two words of a heading or short line so a single word
