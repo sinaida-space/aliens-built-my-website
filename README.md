@@ -4,7 +4,7 @@
 
 # aliens built my website
 
-**aliens-built-my-website** is a Claude skill that builds and audits websites against one bar:
+**aliens-built-my-website** is an agent skill that builds and audits websites against one bar:
 does it have a real reason to exist, does it solve something, is it beautiful,
 usable, secure, and GDPR-compliant. No exceptions on the last part.
 
@@ -43,7 +43,7 @@ that are actually free to use commercially and actually readable.
 
 ## What’s in here
 
-- **`SKILL.md`, `references/`, `templates/`, `scripts/`**: the full Claude skill,
+- **`SKILL.md`, `references/`, `templates/`, `scripts/`**: the full skill for any agent that reads `SKILL.md`,
   at the root of this repository, organized into folders with their own explanations: `references/compliance`,
   `references/design`, `references/growth`, `references/ux`,
   `references/process` for the checklists it builds and audits against;

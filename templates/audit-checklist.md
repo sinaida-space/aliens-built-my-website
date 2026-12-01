@@ -75,5 +75,5 @@ suboptimal font choice — order the report by actual severity, not checklist or
 [Anything genuinely N/A — say why, don't silently skip]
 ```
 
-After presenting, ask whether she wants fixes now (routes to build mode for the
+After presenting, ask whether the user wants fixes now (routes to build mode for the
 specific gaps) or just the diagnosis for now.

@@ -4,7 +4,8 @@
   window.abmwConsent.analytics === true. Wire your analytics loader to
   check that flag (see bottom of file) rather than firing unconditionally.
 
-  Drop this markup + script near the end of <body>. Restyle the CSS variables
+  Drop this markup + script near the end of <body>; move the style block
+  into <head> or the site stylesheet. Restyle the CSS variables
   to match the site's palette/fonts — don't restructure the markup, since the
   ARIA wiring depends on it.
 -->
@@ -63,10 +64,11 @@
     border: 1px solid var(--cookie-border, #333);
     cursor: pointer;
   }
-  .cookie-btn--primary { background: var(--cookie-accent, #e11); color: #fff; border-color: transparent; }
+  .cookie-btn--primary { background: var(--cookie-accent, #c00); color: #fff; border-color: transparent; }
+  .cookie-banner a { color: inherit; }
   .cookie-btn--ghost { background: transparent; color: inherit; }
   .cookie-btn:focus-visible, .cookie-banner__link:focus-visible, .cookie-footer-link:focus-visible {
-    outline: 2px solid var(--cookie-accent, #e11);
+    outline: 2px solid var(--cookie-focus, #f2f2f2);
     outline-offset: 2px;
   }
   .cookie-banner__link {
@@ -85,7 +87,7 @@
 
 <script>
 (function () {
-  var STORAGE_KEY = 'abmw-consent-v1';
+  var CONSENT_ENTRY = 'abmw-consent-v1';
   var banner = document.getElementById('cookie-banner');
   var footerLink = document.getElementById('cookie-reopen-footer');
   var categories = document.getElementById('cookie-categories');
@@ -94,12 +96,12 @@
   window.abmwConsent = { analytics: false };
 
   function readConsent() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(CONSENT_ENTRY)); } catch (e) { return null; }
   }
 
   function writeConsent(analytics) {
     var record = { analytics: !!analytics, timestamp: new Date().toISOString(), policyVersion: 1 };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    localStorage.setItem(CONSENT_ENTRY, JSON.stringify(record));
     window.abmwConsent.analytics = !!analytics;
     document.dispatchEvent(new CustomEvent('abmw-consent-change', { detail: record }));
   }

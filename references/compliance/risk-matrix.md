@@ -41,5 +41,5 @@ then look up the combination, don't eyeball an overall severity directly.
   passing.
 
 Findings are rated, not triaged, by this skill. **Sequencing/prioritization
-decisions belong to the client** — the rating informs her choice, it doesn't
-make it for her.
+decisions belong to the client** — the rating informs their choice, it doesn't
+make it for them.

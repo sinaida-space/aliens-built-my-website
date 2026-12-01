@@ -125,7 +125,7 @@ the user, and adapt rather than clone — a reference is a starting point, and
 ## How to use these during a build
 1. **Interview / design-plan step**: instead of describing a visual direction
    in the abstract, pull 2–3 concrete reference links from the categories
-   above that match her stated priorities, present them via AskUserQuestion,
+   above that match the user’s stated priorities, present them as a choice question,
    and get a pick before implementing.
 2. **Implementation**: extract tokens/components/animation timing from the
    chosen reference(s), translate into this site's own `tokens.css`
