@@ -2,10 +2,16 @@
 
 Checklist distilled from [isitagentready.com](https://isitagentready.com), covering
 the emerging standards that let AI agents discover, read, authenticate with, and
-(for commerce sites) transact on a website programmatically. This is a **new,
-low-tier layer** on top of technical SEO — treat it as Low priority for a personal
-portfolio/art site, Medium-High for any site with a paid offering, API, or booking
-flow. Never let it displace accessibility/security/GDPR, which stay non-negotiable.
+(for commerce sites) transact on a website programmatically. Every site
+this skill builds must pass every isitagentready.com check that applies to it
+(the scanner gate in `../process/hosting.md`); items that cannot apply (no API,
+no store) are recorded as N/A with a reason. It never displaces
+accessibility/security/GDPR, which stay non-negotiable.
+
+**Origin root.** Agents look up `robots.txt`, `llms.txt`, `sitemap.xml` and
+`/.well-known/*` only at `https://host/`. A site published under a path
+(`user.github.io/project/`) fails every discovery check however good its files
+are. The site needs its own domain or subdomain.
 
 ## 1. Discoverability
 - [ ] `robots.txt` at site root, valid syntax, references the sitemap
@@ -75,16 +81,27 @@ agent complete a purchase autonomously. Do not implement speculatively — flag
 as "watch" unless the user is explicitly building a storefront/checkout an
 agent should be able to transact against.
 
-## Quick wins (do these on every build/audit regardless of site type)
-1. Valid `robots.txt` with explicit AI-bot rules + sitemap directive.
-2. A current XML sitemap.
-3. A short `llms.txt` at site root.
-4. Semantic HTML and real heading hierarchy (already required by
+## Baseline (required on every build, checked in every audit)
+1. The site is served from the root of its own origin.
+2. Valid `robots.txt` with explicit AI-bot rules, a `Sitemap:` line and a
+   `Content-Signal:` line (e.g. `Content-Signal: search=yes, ai-input=yes, ai-train=no`;
+   the values are the owner's choice, ask).
+3. A current XML sitemap.
+4. A short `llms.txt` at the origin root.
+5. A Markdown twin of each key page (`index.md` beside `index.html`), served as
+   `text/markdown`, linked with `<link rel="alternate" type="text/markdown">`,
+   and returned for `Accept: text/markdown` where the host can negotiate.
+6. A `Link` response header on the home page pointing at the sitemap,
+   `llms.txt` and the Markdown twin (`templates/hosting/_headers`).
+7. Semantic HTML and real heading hierarchy (already required by
    `references/compliance/accessibility-wcag.md` and `references/growth/seo-checklist.md` — it's
    also what makes a page parseable by an agent with no special protocol at all).
+8. Protocol items (API Catalog, MCP Server Card, Agent Skills, OAuth) only
+   where the project has the thing they describe: never publish an empty or
+   invented manifest to collect a point.
 
-## What to skip for a personal art/portfolio site
-Bot Access Control's cryptographic Web Bot Auth, all of Protocol Discovery
-(no API/MCP server to expose), and all of Commerce — call these explicitly
-N/A in an audit rather than silently omitting them, so it's clear they were
-considered and ruled out, not missed.
+## What is N/A for a site with no API or store
+Web Bot Auth, the Protocol Discovery items with nothing behind them, and all
+of Commerce. Record each as N/A with its reason in the audit and in the
+release PR's scanner note, so it reads as considered and ruled out. The
+baseline above is never N/A.

@@ -22,6 +22,13 @@ until all of these have real answers (not defaults you invented).
    to secure). Alternatives: Astro (component reuse across future sites), Next.js
    (only if server logic/auth/forms-with-backend are actually needed), or "you decide."
 
+4b. **Host and domain.** Ask where the site will live and on which domain.
+   The host must set custom HTTP headers and serve the site from the root of
+   its own origin (domain or subdomain), or the release fails the scanner gate
+   (`references/process/hosting.md`). Recommend from its host table; a host
+   without headers or a path-based URL (e.g. GitHub Pages project page) is
+   offered only as "draft, moves before release."
+
 5. **Content readiness** — "Do you have copy and images ready, or should I draft
    placeholder copy for you to edit?" If drafting: never invent real facts (pricing,
    credentials, testimonials, dates) — mark unknowns as `[NEEDS CONTENT: ...]`.

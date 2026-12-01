@@ -22,6 +22,9 @@ or, for the two audit files, the actual format of the audit deliverable.
   (vanilla HTML/CSS/JS, no dependencies, no tracking loaded before consent).
 - **`404.md`** — how to design a site-styled 404 page — inherits the actual
   site’s visual language, not a generic error template.
+- `hosting/_headers`, `hosting/vercel.json`, `hosting/nginx-headers.conf`:
+  security and agent-discovery headers for the common hosts (see
+  `references/process/hosting.md`).
 - **`ci.yml`**, **`lighthouserc.json`**, **`htmlvalidate.json`** — GitHub Actions workflow,
   Lighthouse budgets and HTML validator config copied into every built site (see
   `references/process/ci-cd.md`).

@@ -82,9 +82,14 @@ could not run.
   [isitagentready.com](https://isitagentready.com): `robots.txt` AI-bot rules,
   sitemap, `llms.txt`, Markdown content negotiation, Content Signals, Web Bot
   Auth, MCP Server Card, Agent Skills, WebMCP, API Catalog, OAuth discovery,
-  and (commerce sites only) x402/MPP/UCP/ACP. Low priority for a portfolio
-  site, higher for anything with an API/booking/commerce flow — never
-  displaces accessibility/security/GDPR as the non-negotiable baseline.
+  and (commerce sites only) x402/MPP/UCP/ACP. Its baseline is required on
+  every build; protocol and commerce items only where the site has an API or
+  store. Never displaces accessibility/security/GDPR.
+- `references/process/hosting.md` and `templates/hosting/`: what the host
+  must support (custom headers, origin root), ready header files for
+  Netlify/Cloudflare Pages, Vercel and nginx, and the **scanner gate**: A+ on
+  securityheaders.com and every applicable isitagentready.com check passing
+  before release.
 - `references/design/fonts.md` — pre-vetted commercial-free, high-readability font
   stacks. Pick from here; don’t introduce a new font without checking its license.
 - `references/design/typography.md` — heading hierarchy, modular type scale, line-
@@ -153,8 +158,11 @@ to context but don’t skip the substance:
 2. **What business/personal outcome does it serve** — sell something, book something,
    get hired, build an audience, host a portfolio? Pick the single primary outcome.
 3. **Who is the visitor and what’s the one action they should take?**
-4. **Tech stack** — static HTML/CSS/JS (recommended default: no build step, fastest,
-   easiest to secure/audit), Astro, Next.js, or “you decide based on what I described.”
+4. **Tech stack and host.** Static HTML/CSS/JS (recommended default: no build step, fastest,
+   easiest to secure/audit), Astro, Next.js, or “you decide based on what I described.”
+   Then the host and domain: it must set HTTP headers and serve the site from
+   its own origin root (`references/process/hosting.md`). A host that can't is a
+   draft host only, and you say so now, not at release.
 5. **Content status** — does the user have copy/images ready, or does content need to be
    drafted as part of this? Never invent business facts (pricing, credentials,
    testimonials) — ask for them or mark them as `[NEEDS CONTENT]` placeholders.
@@ -204,7 +212,9 @@ the color values next to it.
       spaces on number+unit pairs and before trailing dashes/last words, curly
       quotes, en/em dashes, no widowed headings).
 - [] Adaptive/light mode per `references/ux/performance-adaptive.md`.
-- [] Security headers + HTTPS assumptions per `references/compliance/security-checklist.md`.
+- [] Security headers + HTTPS per `references/compliance/security-checklist.md`,
+      shipped as real HTTP headers from `templates/hosting/` for the chosen host
+      (a `<meta>` CSP alone is a fail).
 - [] `templates/cookie-banner.html` wired in, blocking non-essential
       scripts/cookies until consent, with Accept all / Reject all / Customize.
 - [] `templates/privacy-policy.md` filled in with this site’s real facts (never
@@ -214,11 +224,11 @@ the color values next to it.
       site, not a generic error page.
 - [] SEO basics per `references/growth/seo-checklist.md` (semantic structure, meta tags,
       sitemap, robots.txt).
-- [] Agentic-readiness quick wins per `references/growth/agentic-readiness.md`:
-      `robots.txt` with explicit AI-bot rules + sitemap directive, a short
-      `llms.txt` at site root, real semantic HTML/heading hierarchy. Deeper
-      protocol/commerce items only if the site has an API, MCP server, or
-      storefront to expose.
+- [] Agentic-readiness baseline per `references/growth/agentic-readiness.md`:
+      origin root, `robots.txt` with AI-bot rules + `Sitemap:` + `Content-Signal:`,
+      `sitemap.xml`, `llms.txt`, Markdown twins of key pages, a `Link` header on
+      the home page, semantic HTML. Protocol/commerce items only if the site
+      has an API, MCP server, or storefront to expose.
 - [] Glow-logo technique applied **only if explicitly requested this session**.
 - [] `references/design/anti-slop.md` swept during implementation, not just at the end —
       it's cheaper to not write a thick-border card component than to unwind one.
@@ -256,15 +266,24 @@ re-check with new agents, stop after two rounds and hand what is still open
 to the user. When QA and builder disagree, the user decides with the
 evidence in front of them.
 
-### 6. CI/CD
+### 6. Scanner gate
+On the deployed URL, run [securityheaders.com](https://securityheaders.com)
+and [isitagentready.com](https://isitagentready.com) per
+`references/process/hosting.md`. Target A+ and every applicable agent check
+green; record grades and N/A reasons in the release PR. Below target: fix,
+redeploy, rescan. Shipping below target needs the user's explicit yes with
+the reason written down. A site still on a draft host is reported as
+"not releasable yet", never as done.
+
+### 7. CI/CD
 Copy `templates/ci.yml`, `templates/lighthouserc.json` and `templates/htmlvalidate.json` into the site repo
 per `references/process/ci-cd.md`, make the CI jobs required status checks
 on `main`, and deploy only from a green `main`. Not on GitHub: port the same checks to the project's CI. A red check gets fixed;
 it is never skipped or loosened to pass.
 
-### 7. Ship via GitHub properly
+### 8. Ship via GitHub properly
 If the project lives on GitHub (or a similar forge), follow `references/process/gh-workflow.md`: an issue per feature/page, a branch per issue,
-PR back to main with the QA report in its description and CI green. Push in
+PR back to main with the QA report and the scanner grades in its description and CI green. Push in
 batches, and confirm with the user before each push per standard practice
 for a shared repo.
 
@@ -284,9 +303,12 @@ always as a real saved document. Steps:
    `references/compliance/accessibility-wcag.md` (the full
    WCAG 2.1 AA pass, not just a contrast/alt-text spot check),
    `references/compliance/security-checklist.md`, `references/compliance/gdpr-checklist.md`,
-   `references/growth/seo-checklist.md`, `references/growth/agentic-readiness.md` (robots.txt
-   AI-bot rules, sitemap, llms.txt, and protocol/commerce items — mark
-   explicitly N/A rather than skipping silently for a non-commerce site),
+   `references/growth/seo-checklist.md`, `references/growth/agentic-readiness.md` (its
+   baseline, plus protocol/commerce items; mark the ones that don’t apply as N/A rather than
+   skipping silently for a non-commerce site), and run both public scanners
+   from `references/process/hosting.md` on the live URL: their grades go into
+   the executive summary, and a host that cannot set headers or serves the
+   site under a path is its own finding,
    `references/ux/performance-adaptive.md`,
    `references/design/fonts.md` (license + readability), `references/design/typography.md`
    (heading hierarchy, type scale, micro-typography), `references/design/anti-slop.md`
