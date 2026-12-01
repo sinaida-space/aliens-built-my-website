@@ -25,8 +25,11 @@ Automated accessibility tools catch roughly a third of WCAG issues. A green CI n
 A second job runs these checks on the live site after each successful deployment and weekly:
 
 - HTTP redirects to HTTPS, certificate valid.
-- A Content Security Policy, as a header or a `<meta>` tag (hosts such as GitHub Pages cannot set headers). Missing HSTS, `X-Content-Type-Options` or `Referrer-Policy` only warns, since many static hosts do not allow them.
+- Every header securityheaders.com grades arrives as a real HTTP header: HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`. A `<meta>` CSP does not count. A CSP with `'unsafe-inline'` or `'unsafe-eval'` in `script-src` fails.
+- The site is served from the root of its origin, with `robots.txt` (with `Sitemap:` and `Content-Signal:` lines), `sitemap.xml`, `llms.txt` and `index.md` there, and a `Link` header on the home page. A host that cannot answer `Accept: text/markdown` with Markdown only gets a warning.
 - The 404 page answers with status 404, not 200.
+
+A host that cannot set headers, or serves the site under a path, fails this job by design: see `hosting.md`. The job repeats what it can of the two public scanners; the scanners themselves still run before each release (the scanner gate in `hosting.md`).
 
 The trigger is GitHub's `deployment_status` event, which GitHub Pages, Netlify, Vercel and Cloudflare Pages emit; a host that emits none needs the job called from its deploy step. A failure here opens one issue (no duplicates while it stays open). GitHub pauses scheduled workflows after 60 days without repo activity, so a quiet site needs the weekly run re-enabled. Lighthouse runs on a local uncompressed server: its performance score is a rough floor; production is usually faster.
 

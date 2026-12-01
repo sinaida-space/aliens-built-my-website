@@ -5,14 +5,23 @@
 - Valid, auto-renewing TLS cert (Let's Encrypt via host is usually sufficient);
   TLS 1.2/1.3 only.
 
-## HTTP security headers (minimum set)
-- `Strict-Transport-Security` (HSTS) — enforce HTTPS on repeat visits.
-- `Content-Security-Policy` — restrict script/style/resource origins; avoid inline
-  `<script>` where practical, or use nonces/hashes if unavoidable.
+## HTTP security headers (minimum set, target A+ on securityheaders.com)
+Sent as real HTTP response headers. A `<meta http-equiv>` tag does not count
+for scanners and does not cover `frame-ancestors`, so a host that cannot set
+headers fails this section (see `../process/hosting.md`). Ready values:
+`templates/hosting/_headers`.
+- `Strict-Transport-Security` (HSTS), `max-age` ≥ 1 year, `includeSubDomains`.
+- `Content-Security-Policy`: `default-src 'self'`, `object-src 'none'`,
+  `base-uri 'self'`, `frame-ancestors 'none'`; no `'unsafe-inline'` or
+  `'unsafe-eval'` in `script-src` (move inline scripts to files or hash them).
 - `X-Content-Type-Options: nosniff`
-- `Referrer-Policy` — e.g. `strict-origin-when-cross-origin`.
-- `X-Frame-Options: DENY` or CSP `frame-ancestors 'none'` — prevent clickjacking,
+- `X-Frame-Options: DENY` (kept next to `frame-ancestors` for older clients),
   unless the page must be embeddable.
+- `Referrer-Policy: strict-origin-when-cross-origin`.
+- `Permissions-Policy` denying every browser feature the site does not use
+  (camera, microphone, geolocation, payment…).
+- `Cross-Origin-Opener-Policy` / `Cross-Origin-Resource-Policy: same-origin`
+  (not graded yet, cheap to add).
 
 ## Auth & access (only relevant if the site has accounts/CMS/admin)
 - Strong password policy + 2FA/passkeys for any admin or user account.

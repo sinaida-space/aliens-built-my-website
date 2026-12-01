@@ -12,7 +12,11 @@ suboptimal font choice — order the report by actual severity, not checklist or
       Accept/Reject/Customize
 - [ ] GDPR: privacy policy present and complete (9-point checklist)
 - [ ] HTTPS enforced, valid cert
-- [ ] Security headers present (CSP, HSTS, X-Content-Type-Options, Referrer-Policy)
+- [ ] Security headers sent as HTTP headers (HSTS, CSP without unsafe script
+      sources, X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
+      Permissions-Policy); securityheaders.com grade recorded (target A+)
+- [ ] Host can set headers and serves the site from its origin root
+      (`references/process/hosting.md`)
 - [ ] No exposed secrets/API keys in client-shipped code
 
 ### High (usability / trust / accessibility)
@@ -34,7 +38,10 @@ suboptimal font choice — order the report by actual severity, not checklist or
 ### Agentic readiness (see references/growth/agentic-readiness.md)
 - [ ] `robots.txt` valid, has explicit AI-bot rules, references sitemap
 - [ ] XML sitemap present and current
-- [ ] `llms.txt` present at site root (short Markdown summary for LLM context)
+- [ ] `llms.txt` present at the origin root (short Markdown summary for LLM context)
+- [ ] `Content-Signal` line in `robots.txt`; `Link` header on the home page
+- [ ] Markdown twin of key pages, served as `text/markdown`
+- [ ] isitagentready.com result recorded; every applicable check passes
 - [ ] Semantic HTML / heading hierarchy parseable by agents with no special
       protocol (cross-reference with accessibility/SEO findings, don't
       double-count)

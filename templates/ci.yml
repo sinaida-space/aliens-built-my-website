@@ -100,13 +100,27 @@ jobs:
           host=${SITE_URL#https://}
           code=$(curl -s -o /dev/null -w '%{http_code}' "http://$host")
           [[ "$code" =~ ^30[178]$ ]] || { echo "HTTP does not redirect to HTTPS ($code)"; fail=1; }
-          headers=$(curl -sD - -o /dev/null "$SITE_URL")
-          body=$(curl -s "$SITE_URL")
-          for h in strict-transport-security x-content-type-options referrer-policy; do
-            echo "$headers" | grep -qi "^$h:" || echo "warning: header $h missing (host may not allow headers)"
+          # Headers of the final response after redirects (the page a scanner grades).
+          headers=$(curl -sL -D - -o /dev/null "$SITE_URL" | tr -d '\r' | awk 'BEGIN{RS=""} {b=$0} END{print b}')
+          # Security headers: the set securityheaders.com grades (see references/process/hosting.md).
+          for h in strict-transport-security content-security-policy x-content-type-options \
+                   x-frame-options referrer-policy permissions-policy; do
+            echo "$headers" | grep -qi "^$h:" || { echo "Header $h missing (a meta tag does not count)"; fail=1; }
           done
-          echo "$headers" | grep -qi '^content-security-policy:' || echo "$body" | grep -qi 'http-equiv="content-security-policy"' \
-            || { echo "No CSP header or meta tag"; fail=1; }
+          echo "$headers" | grep -i '^content-security-policy:' | grep -Eqi "script-src[^;]*'unsafe-(inline|eval)'" \
+            && { echo "CSP script-src allows unsafe-inline or unsafe-eval"; fail=1; }
+          # Agent discovery: files must sit at the origin root, not under a path.
+          origin="https://${host%%/*}"
+          [ "$origin" = "${SITE_URL%/}" ] || { echo "Site is served under a path ($SITE_URL); root files are invisible to agents"; fail=1; }
+          for f in robots.txt sitemap.xml llms.txt index.md; do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "$origin/$f")" = "200" ] || { echo "$origin/$f missing"; fail=1; }
+          done
+          robots=$(curl -s "$origin/robots.txt")
+          echo "$robots" | grep -qi '^sitemap:' || { echo "robots.txt has no Sitemap line"; fail=1; }
+          echo "$robots" | grep -qi '^content-signal:' || { echo "robots.txt has no Content-Signal line"; fail=1; }
+          echo "$headers" | grep -qiE '^link:.*(sitemap|llms\.txt)' || { echo "Home page sends no Link header for agents"; fail=1; }
+          md=$(curl -s -o /dev/null -w '%{content_type}' -H 'Accept: text/markdown' "$SITE_URL")
+          echo "$md" | grep -q 'text/markdown' || echo "warning: Accept: text/markdown returns $md (host cannot negotiate; index.md twin still required)"
           [ "$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/this-page-does-not-exist-ci")" = "404" ] \
             || { echo "Missing page does not answer 404"; fail=1; }
           exit $fail
