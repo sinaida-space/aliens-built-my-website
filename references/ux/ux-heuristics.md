@@ -99,7 +99,7 @@ that fails:
   reading body copy?
 
 A finding here still goes through the normal audit pipeline: numbered,
-rated via `references/compliance/risk-matrix.md`, written into `templates/audit-prd.md`
+rated via `references/compliance/risk-matrix.md`, written into `templates/site-review-brief.md`
 — this is a lens for finding gaps, not a separate report format.
 
 Source distillation: cross-checked against NN/g's
