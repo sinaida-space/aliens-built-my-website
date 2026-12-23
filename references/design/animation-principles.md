@@ -116,7 +116,7 @@ Any scroll-triggered animation on a site built or audited by this skill must:
   specifically, in addition to `references/design/anti-slop.md`'s motion section.
 - **Audit mode**: any scroll/hover/transition motion found on an audited site
   gets evaluated against this file; findings go into the audit PRD
-  (`templates/audit-prd.md`) under category `Animation`, rated via
+  (`templates/site-review-brief.md`) under category `Animation`, rated via
   `references/compliance/risk-matrix.md` like any other finding (usually Low/Medium impact
   unless the motion actively breaks usability or accessibility, e.g. ignoring
   `prefers-reduced-motion`, which is a Medium-to-High impact accessibility gap).
