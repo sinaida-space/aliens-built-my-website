@@ -19,7 +19,7 @@ engineer and went through the IT Leadership Program at General Electric.
 I design visual worlds meant to be experienced in physical spaces, and I direct
 the AI agents that build the systems behind them.
 
-**[sinaida.eu](https://sinaida.eu/)** · **[@sin.ai.da](https://www.instagram.com/sin.ai.da/)**
+**[sinaida.eu](https://sinaida.eu/)** · **[@theswansarenotwhattheyseem](https://www.instagram.com/theswansarenotwhattheyseem/)**
 
 ---
 
@@ -74,7 +74,7 @@ Reports gaps by severity: a missing privacy policy outranks a suboptimal font.
 
 ---
 
-**[sinaida.eu](https://sinaida.eu/)** · **[@sin.ai.da](https://www.instagram.com/sin.ai.da/)**
+**[sinaida.eu](https://sinaida.eu/)** · **[@theswansarenotwhattheyseem](https://www.instagram.com/theswansarenotwhattheyseem/)**
 
 <div align="center">
   <img src="assets/mood-board/dark-neon.png" alt="Alien figures beside terminal screens in red and blue neon" width="100%" />
