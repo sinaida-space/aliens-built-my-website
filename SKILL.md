@@ -10,7 +10,7 @@ Two modes, one consulting-grade bar: evidence-based findings, structured saved d
 ## Required methodology
 
 For build, redesign and UX audit tasks, load the installed `typography` skill
-(Tardis Type) and its `references/editorial-and-cognitive-methods.md`: Editing
+(Sintype) and its `references/editorial-and-cognitive-methods.md`: Editing
 and Screen reading and interaction. Resolve the reference within that skill's
 root; obtain it if missing. Check these principles in the rendered interface
 alongside the existing accessibility and UX checks.
